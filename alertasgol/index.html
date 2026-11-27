@@ -1030,6 +1030,51 @@ footer a:hover{color:var(--green);}
       </div>
     </div>
 
+    <!-- FILTROS AVANÇADOS (colapsável) -->
+    <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:20px;">
+      <button onclick="btToggleFiltrosAvancados()" id="bt-filtros-toggle"
+        style="display:flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;padding:0;color:var(--text2);">
+        <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;">Filtros Avançados</span>
+        <span id="bt-filtros-badges" style="display:flex;gap:6px;"></span>
+        <svg id="bt-filtros-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" style="margin-left:2px;transition:transform .2s;transform:rotate(0deg);">
+          <path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div id="bt-filtros-avancados" style="display:none;margin-top:16px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+          <!-- PLACAR -->
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <label style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;">Placar no Alerta</label>
+              <div style="display:flex;gap:6px;">
+                <button onclick="btSelecionarTodosPlacares(true)"  style="font-size:11px;padding:3px 9px;border-radius:5px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;">Todos</button>
+                <button onclick="btSelecionarTodosPlacares(false)" style="font-size:11px;padding:3px 9px;border-radius:5px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;">Nenhum</button>
+              </div>
+            </div>
+            <div id="bt-placares-chips" style="display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);min-height:60px;"></div>
+            <div id="bt-placares-count" style="font-size:11px;color:var(--text3);margin-top:5px;"></div>
+          </div>
+
+          <!-- CAMPEONATO -->
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <label style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;">Campeonatos</label>
+              <div style="display:flex;gap:6px;">
+                <button onclick="btSelecionarTodosCampeonatos(true)"  style="font-size:11px;padding:3px 9px;border-radius:5px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;">Todos</button>
+                <button onclick="btSelecionarTodosCampeonatos(false)" style="font-size:11px;padding:3px 9px;border-radius:5px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;">Nenhum</button>
+              </div>
+            </div>
+            <input id="bt-camp-busca" type="text" placeholder="Buscar..." oninput="btFiltrarCampeonatos()"
+              style="width:100%;padding:8px 12px;border-radius:7px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:13px;outline:none;margin-bottom:8px;box-sizing:border-box;">
+            <div id="bt-campeonatos-lista" style="border:1px solid var(--border);border-radius:8px;background:var(--bg3);max-height:160px;overflow-y:auto;"></div>
+            <div id="bt-camp-count" style="font-size:11px;color:var(--text3);margin-top:5px;"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
     <div id="bt-erro" style="display:none;color:var(--red);font-size:13px;margin-top:16px;margin-bottom:0;"></div>
     <div style="display:flex;gap:12px;margin-top:16px;">
       <button id="bt-btn-calcular" onclick="btCalcular()"
@@ -2014,6 +2059,153 @@ function btSetMetodo(metodo) {
 
 const TEMPO_EXPOSICAO = {1:-4,2:-8,3:-12,4:-16,5:-20,6:-24,7:-28,8:-32,9:-36,10:-40,11:-45,12:-50,13:-55,14:-60,15:-67,16:-74,17:-81,18:-89,19:-97,20:-105,21:-113,22:-121,23:-129,24:-139,25:-149,26:-159,27:-169,28:-179,29:-189,30:-200,31:-211,32:-222,33:-233,34:-244,35:-256,36:-268,37:-280,38:-292,39:-306,40:-320,41:-334,42:-350,43:-366,44:-382,45:-398,46:-418,47:-438,48:-458,49:-498,50:-548,51:-608,52:-678,53:-758,54:-848,55:-948,56:-1058,57:-1178,58:-1308};
 
+function btToggleFiltrosAvancados() {
+  const painel = document.getElementById('bt-filtros-avancados');
+  const chevron = document.getElementById('bt-filtros-chevron');
+  const aberto = painel.style.display !== 'none';
+  painel.style.display = aberto ? 'none' : 'block';
+  chevron.style.transform = aberto ? 'rotate(0deg)' : 'rotate(180deg)';
+}
+
+function btPopularFiltros() {
+  if (!btDados) return;
+
+  // Placares únicos, ordenados
+  const placares = [...new Set(btDados.map(j => j.placar))].sort((a, b) => {
+    const [ac, af] = a.split('-').map(Number);
+    const [bc, bf] = b.split('-').map(Number);
+    return (ac + af) - (bc + bf) || ac - bc;
+  });
+
+  const chipsEl = document.getElementById('bt-placares-chips');
+  chipsEl.innerHTML = '';
+  placares.forEach(p => {
+    const chip = document.createElement('span');
+    chip.dataset.placar = p;
+    chip.dataset.selecionado = '1';
+    chip.textContent = p.replace('-', '–');
+    chip.style.cssText = 'cursor:pointer;font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid var(--green);background:rgba(46,204,138,.12);color:var(--green);user-select:none;transition:all .15s;';
+    chip.onclick = () => btToggleChipPlacar(chip);
+    chipsEl.appendChild(chip);
+  });
+  btAtualizarCountPlacares();
+
+  // Campeonatos únicos, ordenados
+  const camps = [...new Set(btDados.map(j => j.campeonato))].sort();
+
+  const listaEl = document.getElementById('bt-campeonatos-lista');
+  listaEl.innerHTML = '';
+  camps.forEach(c => {
+    const row = document.createElement('label');
+    row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:7px 12px;cursor:pointer;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2);';
+    row.dataset.camp = c;
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = true;
+    cb.style.cssText = 'accent-color:var(--green);width:14px;height:14px;flex-shrink:0;cursor:pointer;';
+    cb.onchange = btAtualizarCountCampeonatos;
+    const txt = document.createElement('span');
+    txt.textContent = c;
+    row.appendChild(cb);
+    row.appendChild(txt);
+    listaEl.appendChild(row);
+  });
+  btAtualizarCountCampeonatos();
+}
+
+function btToggleChipPlacar(chip) {
+  if (chip.dataset.selecionado === '1') {
+    chip.dataset.selecionado = '0';
+    chip.style.border = '1px solid var(--border2)';
+    chip.style.background = 'transparent';
+    chip.style.color = 'var(--text3)';
+  } else {
+    chip.dataset.selecionado = '1';
+    chip.style.border = '1px solid var(--green)';
+    chip.style.background = 'rgba(46,204,138,.12)';
+    chip.style.color = 'var(--green)';
+  }
+  btAtualizarCountPlacares();
+  btAtualizarBadges();
+}
+
+function btSelecionarTodosPlacares(marcar) {
+  document.querySelectorAll('#bt-placares-chips span').forEach(chip => {
+    chip.dataset.selecionado = marcar ? '1' : '0';
+    chip.style.border = marcar ? '1px solid var(--green)' : '1px solid var(--border2)';
+    chip.style.background = marcar ? 'rgba(46,204,138,.12)' : 'transparent';
+    chip.style.color = marcar ? 'var(--green)' : 'var(--text3)';
+  });
+  btAtualizarCountPlacares();
+  btAtualizarBadges();
+}
+
+function btSelecionarTodosCampeonatos(marcar) {
+  document.querySelectorAll('#bt-campeonatos-lista input[type=checkbox]').forEach(cb => cb.checked = marcar);
+  btAtualizarCountCampeonatos();
+  btAtualizarBadges();
+}
+
+function btFiltrarCampeonatos() {
+  const q = document.getElementById('bt-camp-busca').value.toLowerCase();
+  document.querySelectorAll('#bt-campeonatos-lista label').forEach(row => {
+    row.style.display = row.dataset.camp.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function btAtualizarCountPlacares() {
+  const chips = document.querySelectorAll('#bt-placares-chips span');
+  const sel = [...chips].filter(c => c.dataset.selecionado === '1').length;
+  document.getElementById('bt-placares-count').textContent = `${sel} de ${chips.length} selecionados`;
+  btAtualizarBadges();
+}
+
+function btAtualizarCountCampeonatos() {
+  const cbs = document.querySelectorAll('#bt-campeonatos-lista input[type=checkbox]');
+  const sel = [...cbs].filter(c => c.checked).length;
+  document.getElementById('bt-camp-count').textContent = `${sel} de ${cbs.length} selecionados`;
+  btAtualizarBadges();
+}
+
+function btAtualizarBadges() {
+  const badgesEl = document.getElementById('bt-filtros-badges');
+  badgesEl.innerHTML = '';
+
+  const chips = document.querySelectorAll('#bt-placares-chips span');
+  const selPlacares = [...chips].filter(c => c.dataset.selecionado === '1').length;
+  if (chips.length > 0 && selPlacares < chips.length) {
+    const b = document.createElement('span');
+    b.textContent = `${selPlacares} placar${selPlacares !== 1 ? 'es' : ''}`;
+    b.style.cssText = 'font-size:11px;padding:2px 7px;border-radius:10px;background:rgba(46,204,138,.15);color:var(--green);font-weight:600;';
+    badgesEl.appendChild(b);
+  }
+
+  const cbs = document.querySelectorAll('#bt-campeonatos-lista input[type=checkbox]');
+  const selCamps = [...cbs].filter(c => c.checked).length;
+  if (cbs.length > 0 && selCamps < cbs.length) {
+    const b = document.createElement('span');
+    b.textContent = `${selCamps} camp.`;
+    b.style.cssText = 'font-size:11px;padding:2px 7px;border-radius:10px;background:rgba(46,204,138,.15);color:var(--green);font-weight:600;';
+    badgesEl.appendChild(b);
+  }
+}
+
+function btGetPlacaresSelecionados() {
+  const chips = document.querySelectorAll('#bt-placares-chips span');
+  if (chips.length === 0) return null; // ainda não populado = sem filtro
+  const sel = [...chips].filter(c => c.dataset.selecionado === '1').map(c => c.dataset.placar);
+  if (sel.length === chips.length) return null; // todos = sem filtro
+  return new Set(sel);
+}
+
+function btGetCampeonatosSelecionados() {
+  const cbs = document.querySelectorAll('#bt-campeonatos-lista input[type=checkbox]');
+  if (cbs.length === 0) return null;
+  const sel = [...cbs].filter(c => c.checked).map(c => c.closest('label').dataset.camp);
+  if (sel.length === cbs.length) return null;
+  return new Set(sel);
+}
+
 async function btCalcular() {
   const minE = parseInt(document.getElementById('bt-min-entrada').value);
   const maxE = parseInt(document.getElementById('bt-max-entrada').value);
@@ -2045,7 +2237,11 @@ async function btCalcular() {
     if (!btDados) {
       const r = await fetch(API + '/api/backtest-data');
       btDados = await r.json();
+      btPopularFiltros();
     }
+
+    const placaresSel    = btGetPlacaresSelecionados();
+    const campeonatosSel = btGetCampeonatosSelecionados();
 
     // Filtro de período
     const usarPeriodo = document.getElementById('bt-usar-periodo').checked;
@@ -2072,6 +2268,8 @@ async function btCalcular() {
         const dt = new Date(+y, +m - 1, +d);
         if (dt < TRIPLEX_INICIO) return false;
         if (usarPeriodo && (dt < dataIni || dt > dataFim)) return false;
+        if (placaresSel && !placaresSel.has(j.placar)) return false;
+        if (campeonatosSel && !campeonatosSel.has(j.campeonato)) return false;
         return true;
       });
 
@@ -2098,6 +2296,8 @@ async function btCalcular() {
           }
           if (j.min_alerta > maxE) return false;
           if (j.min_gol > 0 && j.min_gol < minE) return false;
+          if (placaresSel && !placaresSel.has(j.placar)) return false;
+          if (campeonatosSel && !campeonatosSel.has(j.campeonato)) return false;
           return true;
         });
 
@@ -2115,6 +2315,8 @@ async function btCalcular() {
           if (dt < TRIPLEX_INICIO) return false;
           if (usarPeriodo && (dt < dataIni || dt > dataFim)) return false;
           if (j.min_alerta > maxE) return false;
+          if (placaresSel && !placaresSel.has(j.placar)) return false;
+          if (campeonatosSel && !campeonatosSel.has(j.campeonato)) return false;
           return true;
         });
 
@@ -2237,6 +2439,14 @@ function btLimpar() {
   document.getElementById('bt-campos-custom').style.display  = 'none';
   document.getElementById('bt-periodo-label').textContent    = '';
   document.querySelectorAll('.bt-preset').forEach(b => b.classList.remove('active'));
+  // Filtros avançados: fechar painel e marcar tudo
+  document.getElementById('bt-filtros-avancados').style.display = 'none';
+  document.getElementById('bt-filtros-chevron').style.transform = 'rotate(0deg)';
+  btSelecionarTodosPlacares(true);
+  btSelecionarTodosCampeonatos(true);
+  document.getElementById('bt-camp-busca').value = '';
+  btFiltrarCampeonatos();
+
   document.getElementById('bt-erro').style.display   = 'none';
   document.getElementById('bt-resultados').style.display = 'none';
   document.getElementById('bt-graficos').style.display   = 'none';
