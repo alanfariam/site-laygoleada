@@ -1030,8 +1030,8 @@ footer a:hover{color:var(--green);}
       </div>
     </div>
 
-    <!-- FILTROS AVANÇADOS (colapsável) -->
-    <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:20px;">
+    <!-- FILTROS AVANÇADOS (colapsável, visível após primeiro Calcular) -->
+    <div id="bt-filtros-wrap" style="display:none;margin-top:20px;border-top:1px solid var(--border);padding-top:20px;">
       <button onclick="btToggleFiltrosAvancados()" id="bt-filtros-toggle"
         style="display:flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;padding:0;color:var(--text2);">
         <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;">Filtros Avançados</span>
@@ -2238,6 +2238,7 @@ async function btCalcular() {
       const r = await fetch(API + '/api/backtest-data');
       btDados = await r.json();
       btPopularFiltros();
+      document.getElementById('bt-filtros-wrap').style.display = 'block';
     }
 
     const placaresSel    = btGetPlacaresSelecionados();
@@ -2439,7 +2440,8 @@ function btLimpar() {
   document.getElementById('bt-campos-custom').style.display  = 'none';
   document.getElementById('bt-periodo-label').textContent    = '';
   document.querySelectorAll('.bt-preset').forEach(b => b.classList.remove('active'));
-  // Filtros avançados: fechar painel e marcar tudo
+  // Filtros avançados: fechar painel, ocultar wrap e marcar tudo
+  document.getElementById('bt-filtros-wrap').style.display = 'none';
   document.getElementById('bt-filtros-avancados').style.display = 'none';
   document.getElementById('bt-filtros-chevron').style.transform = 'rotate(0deg)';
   btSelecionarTodosPlacares(true);
