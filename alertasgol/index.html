@@ -2481,7 +2481,10 @@ function btSimular() {
     return;
   }
   const jogos = window._btJogos || [];
-  if (!jogos.length) return;
+  if (!jogos.length) {
+    alert('Nenhum jogo encontrado. Ajuste os filtros e clique em Calcular antes de simular.');
+    return;
+  }
 
   const GREEN = 93.5;
   const RED   = -redVal;
