@@ -980,7 +980,7 @@ footer a:hover{color:var(--green);}
           <label style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;">Tempo de Exposição</label>
           <span class="bt-tip" title="Janela de minutos após o ponto de entrada em que o gol precisa sair para ser considerado GREEN. Exemplo: entrada no min 50 com exposição 30 → gol precisa sair até o min 80.">ⓘ</span>
         </div>
-        <input id="bt-exposicao" type="number" min="1" max="90" placeholder="ex: 30" value="38"
+        <input id="bt-exposicao" type="number" min="1" max="90" placeholder="ex: 30" value="36"
           style="width:100%;padding:11px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:16px;font-family:var(--mono);outline:none;">
       </div>
 
@@ -2057,7 +2057,7 @@ function btSetMetodo(metodo) {
   }
 }
 
-const TEMPO_EXPOSICAO = {1:-4,2:-8,3:-12,4:-16,5:-20,6:-24,7:-28,8:-32,9:-36,10:-40,11:-45,12:-50,13:-55,14:-60,15:-67,16:-74,17:-81,18:-89,19:-97,20:-105,21:-113,22:-121,23:-129,24:-139,25:-149,26:-159,27:-169,28:-179,29:-189,30:-200,31:-211,32:-222,33:-233,34:-244,35:-256,36:-268,37:-280,38:-292,39:-306,40:-320,41:-334,42:-350,43:-366,44:-382,45:-398,46:-418,47:-438,48:-458,49:-498,50:-548,51:-608,52:-678,53:-758,54:-848,55:-948,56:-1058,57:-1178,58:-1308};
+const TEMPO_EXPOSICAO = {1:-4,2:-8,3:-12,4:-16,5:-20,6:-25,7:-30,8:-35,9:-40,10:-46,11:-52,12:-58,13:-64,14:-70,15:-77,16:-84,17:-91,18:-99,19:-107,20:-115,21:-123,22:-132,23:-141,24:-151,25:-161,26:-171,27:-182,28:-193,29:-204,30:-216,31:-228,32:-240,33:-253,34:-266,35:-279,36:-293,37:-307,38:-321,39:-336,40:-351,41:-366,42:-382,43:-398,44:-414,45:-430,46:-450,47:-470,48:-490,49:-530,50:-580,51:-640,52:-710,53:-790,54:-880,55:-980,56:-1090,57:-1210,58:-1340};
 
 function btToggleFiltrosAvancados() {
   const painel = document.getElementById('bt-filtros-avancados');
