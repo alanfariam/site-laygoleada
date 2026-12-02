@@ -980,7 +980,7 @@ footer a:hover{color:var(--green);}
           <label style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;">Tempo de Exposição</label>
           <span class="bt-tip" title="Janela de minutos após o ponto de entrada em que o gol precisa sair para ser considerado GREEN. Exemplo: entrada no min 50 com exposição 30 → gol precisa sair até o min 80.">ⓘ</span>
         </div>
-        <input id="bt-exposicao" type="number" min="1" max="90" placeholder="ex: 30" value="34"
+        <input id="bt-exposicao" type="number" min="1" max="90" placeholder="ex: 30" value="36"
           style="width:100%;padding:11px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:16px;font-family:var(--mono);outline:none;">
       </div>
 
@@ -2053,11 +2053,11 @@ function btSetMetodo(metodo) {
     document.getElementById('bt-max-entrada').parentElement.style.display = '';
     document.getElementById('bt-min-entrada').value = 37;
     document.getElementById('bt-max-entrada').value = 60;
-    document.getElementById('bt-exposicao').value   = 38;
+    document.getElementById('bt-exposicao').value   = 36;
   }
 }
 
-const TEMPO_EXPOSICAO = {1:-4,2:-8,3:-12,4:-16,5:-20,6:-25,7:-30,8:-35,9:-40,10:-46,11:-52,12:-58,13:-64,14:-70,15:-77,16:-84,17:-91,18:-99,19:-107,20:-115,21:-124,22:-133,23:-142,24:-152,25:-162,26:-172,27:-184,28:-196,29:-208,30:-222,31:-236,32:-250,33:-266,34:-282,35:-298,36:-316,37:-334,38:-352,39:-372,40:-392,41:-412,42:-434,43:-456,44:-478,45:-502,46:-526,47:-550,48:-576,49:-616,50:-666,51:-726,52:-796,53:-876,54:-966,55:-1066,56:-1176,57:-1296,58:-1426};
+const TEMPO_EXPOSICAO = {1:-3,2:-6,3:-9,4:-12,5:-15,6:-18,7:-22,8:-26,9:-30,10:-35,11:-40,12:-45,13:-50,14:-56,15:-62,16:-68,17:-75,18:-82,19:-89,20:-97,21:-105,22:-113,23:-122,24:-131,25:-140,26:-150,27:-160,28:-170,29:-182,30:-194,31:-206,32:-218,33:-232,34:-246,35:-260,36:-275,37:-290,38:-305,39:-325,40:-345,41:-365,42:-387,43:-409,44:-431,45:-455,46:-479,47:-503,48:-529,49:-569,50:-619,51:-679,52:-749,53:-829,54:-919,55:-1019,56:-1129,57:-1249,58:-1379};
 
 function btToggleFiltrosAvancados() {
   const painel = document.getElementById('bt-filtros-avancados');
