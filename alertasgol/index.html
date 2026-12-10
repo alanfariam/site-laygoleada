@@ -1103,7 +1103,7 @@ footer a:hover{color:var(--green);}
       <div class="card" style="text-align:center;padding:24px 16px;">
         <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px;">
           <div style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;">Win Rate</div>
-          <span class="bt-tip" title="Percentual de jogos GREEN: gol saiu dentro da janela (ponto de entrada + tempo de exposição). O ponto de entrada é o maior valor entre o Minuto Mínimo e o Minuto do Alerta.">ⓘ</span>
+          <span class="bt-tip" title="Percentual de jogos GREEN: gol saiu dentro da janela (ponto de entrada + tempo de exposição). O ponto de entrada é o maior valor entre o Minuto Mínimo e o Minuto do Alerta. Jogos com o 1º gol no mesmo minuto da entrada são anulados e não entram no cálculo.">ⓘ</span>
         </div>
         <div id="bt-wr" style="font-family:var(--mono);font-size:28px;font-weight:700;">—</div>
       </div>
@@ -2333,6 +2333,9 @@ async function btCalcular() {
         });
       }
     }
+
+    // Gol no mesmo minuto da entrada: não dá para garantir que a entrada veio antes do gol → entrada anulada
+    comResultado = comResultado.filter(j => !(j.primeiroGol > 0 && j.primeiroGol === j.entrada));
 
     const total  = comResultado.length;
     const greens = comResultado.filter(j => j.green).length;
